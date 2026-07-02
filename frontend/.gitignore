@@ -15,6 +15,13 @@ dist-ssr
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
+backend/bin/*
+backend/obj/*
+backend.Tests/backend.UnitTests/bin/*
+backend.Tests/backend.UnitTests/obj/*
+backend.Tests/backend.integrationTests/bin/*
+backend.Tests/backend.integrationTests/obj/*
+test-results/*
 .idea
 .DS_Store
 *.suo
