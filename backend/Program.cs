@@ -5,6 +5,7 @@ using Backend.Hubs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -18,12 +19,26 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<KanbanDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
+// Frontend:BaseUrl may be a comma-separated list of allowed origins (e.g. local + GitHub Pages).
+var frontendOrigins = (builder.Configuration["Frontend:BaseUrl"] ?? string.Empty)
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    .Select(o => o.TrimEnd('/'))
+    .ToArray();
 builder.Services.AddCors(options =>
     options.AddPolicy("Frontend", policy => policy
-        .WithOrigins(builder.Configuration["Frontend:BaseUrl"]!)
+        .WithOrigins(frontendOrigins)
         .AllowAnyHeader()
         .AllowAnyMethod()
         .AllowCredentials()));
+
+// App Service terminates TLS at a reverse proxy; honor forwarded headers so
+// Request.Scheme is https and OAuth redirect URIs are generated correctly.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 var jwt = builder.Configuration.GetSection("Jwt");
 builder.Services.AddAuthentication(options =>
@@ -77,12 +92,17 @@ builder.Services.AddScoped<ICardLinkService, CardLinkService>();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+}
 
-    using var scope = app.Services.CreateScope();
+// Apply pending EF Core migrations on startup (single-instance deployment).
+using (var scope = app.Services.CreateScope())
+{
     var db = scope.ServiceProvider.GetRequiredService<KanbanDbContext>();
     db.Database.Migrate();
 }
@@ -92,6 +112,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHub<KanbanHub>("/hubs/kanban");
+app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
 app.Run();
 

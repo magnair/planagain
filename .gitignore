@@ -11,6 +11,8 @@ backend.Tests/backend.IntegrationTests/bin/*
 backend.Tests/backend.IntegrationTests/obj/*
 backend.Tests/backend.UnitTests/bin/*
 backend.Tests/backend.UnitTests/obj/*
+backend.Tests/backend.IntegrationTests/bin/
+backend.Tests/backend.IntegrationTests/obj/
 
 # Frontend dependencies and build output
 frontend/node_modules/

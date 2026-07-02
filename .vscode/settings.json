@@ -1,5 +1,9 @@
 {
     "chat.tools.terminal.autoApprove": {
-        "dotnet test": true
+        "dotnet test": true,
+        "/^az bicep build --file infra/main\\.bicep --stdout 2>&1 \\| Select-Object -Last 5; if \\(\\$LASTEXITCODE\\) \\{ bicep build infra/main\\.bicep --stdout 2>&1 \\| Select-Object -Last 5 \\}$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
     }
 }
