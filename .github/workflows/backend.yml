@@ -35,5 +35,18 @@ jobs:
       - name: Build
         run: dotnet build PlanAgain.sln --configuration Release --no-restore
 
-      - name: Test
-        run: dotnet test PlanAgain.sln --configuration Release --no-build --verbosity normal
+      - name: Unit Tests
+        run: >
+          dotnet test backend.Tests/backend.UnitTests/backend.UnitTests.csproj
+          --configuration Release
+          --no-build
+          --verbosity normal
+          --logger "trx;LogFileName=unit-tests.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: TestResults/*.trx
