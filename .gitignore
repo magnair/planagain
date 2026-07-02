@@ -6,6 +6,12 @@ CoverageReport/
 backend/bin/
 backend/obj/
 
+# Backend tests build output
+backend.Tests/backend.IntegrationTests/bin/*
+backend.Tests/backend.IntegrationTests/obj/*
+backend.Tests/backend.UnitTests/bin/*
+backend.Tests/backend.UnitTests/obj/*
+
 # Frontend dependencies and build output
 frontend/node_modules/
 frontend/dist/
