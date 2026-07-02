@@ -17,6 +17,25 @@ interface Props {
   onClose: () => void;
 }
 
+interface CopyButtonProps {
+  code: string;
+  id: string;
+  copiedId: string | null;
+  onCopy: (code: string, id: string) => void;
+}
+
+function CopyButton({ code, id, copiedId, onCopy }: CopyButtonProps) {
+  return (
+    <Tooltip title={copiedId === id ? 'Copied!' : 'Copy'}>
+      <IconButton size="small" onClick={() => onCopy(code, id)}>
+        {copiedId === id
+          ? <CheckIcon fontSize="small" color="success" />
+          : <ContentCopyIcon fontSize="small" />}
+      </IconButton>
+    </Tooltip>
+  );
+}
+
 export default function ShareDialog({ boardId, open, onClose }: Props) {
   const queryClient = useQueryClient();
   const [role, setRole] = useState<Exclude<BoardRole, 'Owner'>>('Editor');
@@ -43,16 +62,6 @@ export default function ShareDialog({ boardId, open, onClose }: Props) {
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
-
-  const CopyButton = ({ code, id }: { code: string; id: string }) => (
-    <Tooltip title={copiedId === id ? 'Copied!' : 'Copy'}>
-      <IconButton size="small" onClick={() => copyCode(code, id)}>
-        {copiedId === id
-          ? <CheckIcon fontSize="small" color="success" />
-          : <ContentCopyIcon fontSize="small" />}
-      </IconButton>
-    </Tooltip>
-  );
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
@@ -94,7 +103,7 @@ export default function ShareDialog({ boardId, open, onClose }: Props) {
                 sx: { fontFamily: 'monospace', letterSpacing: 3, fontWeight: 600 },
                 endAdornment: (
                   <InputAdornment position="end">
-                    <CopyButton code={createMutation.data.code} id={createMutation.data.id} />
+                    <CopyButton code={createMutation.data.code} id={createMutation.data.id} copiedId={copiedId} onCopy={copyCode} />
                   </InputAdornment>
                 ),
               },
@@ -116,7 +125,7 @@ export default function ShareDialog({ boardId, open, onClose }: Props) {
                   {invite.code}
                 </Typography>
                 <Chip label={invite.role} size="small" variant="outlined" />
-                <CopyButton code={invite.code} id={invite.id} />
+                <CopyButton code={invite.code} id={invite.id} copiedId={copiedId} onCopy={copyCode} />
                 <Tooltip title="Revoke">
                   <IconButton
                     size="small"

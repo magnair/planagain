@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Button, Checkbox, Dialog, DialogActions, DialogContent,
   DialogTitle, FormControlLabel, TextField,
@@ -14,13 +14,16 @@ interface Props {
 export default function LinkDialog({ open, initialUrl = '', onConfirm, onClose }: Props) {
   const [url, setUrl] = useState(initialUrl);
   const [newTab, setNewTab] = useState(true);
+  const [wasOpen, setWasOpen] = useState(false);
 
-  useEffect(() => {
-    if (open) {
-      setUrl(initialUrl);
-      setNewTab(true);
-    }
-  }, [open, initialUrl]);
+  // Reset the form when the dialog opens, syncing to the latest initialUrl.
+  if (open && !wasOpen) {
+    setWasOpen(true);
+    setUrl(initialUrl);
+    setNewTab(true);
+  } else if (!open && wasOpen) {
+    setWasOpen(false);
+  }
 
   const handleConfirm = () => {
     const trimmed = url.trim();
