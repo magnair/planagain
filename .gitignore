@@ -1,0 +1,30 @@
+.vs/
+TestResults/
+CoverageReport/
+
+# Backend build output
+backend/bin/
+backend/obj/
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+
+# Local environment and secrets
+frontend/.env.local
+frontend/.env.*.local
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.suo
+*.user
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
