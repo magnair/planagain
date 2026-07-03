@@ -22,14 +22,17 @@ public class AuthController(IAuthService authService, IConfiguration config) : C
     [HttpGet("google/complete")]
     public async Task<IActionResult> GoogleComplete()
     {
+        // trim any trailing slash so we don't build "//auth/callback".
+        var frontendBaseUrl = config["Frontend:BaseUrl"]?.TrimEnd('/') ?? string.Empty;
+        
         var result = await HttpContext.AuthenticateAsync("ExternalLogin");
         if (!result.Succeeded)
-            return Redirect($"{config["Frontend:BaseUrl"]}/auth/error");
+            return Redirect($"{frontendBaseUrl}/auth/error");
 
         var token = await authService.HandleGoogleCallbackAsync(result.Principal!);
         await HttpContext.SignOutAsync("ExternalLogin");
 
-        return Redirect($"{config["Frontend:BaseUrl"]}/auth/callback?token={token}");
+        return Redirect($"{frontendBaseUrl}/auth/callback?token={token}");
     }
 
     [HttpGet("me")]
