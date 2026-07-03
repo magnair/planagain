@@ -35,8 +35,11 @@ param googleClientId string
 @secure()
 param googleClientSecret string
 
-@description('Allowed frontend origin(s), comma-separated (e.g. GitHub Pages URL).')
+@description('Frontend base URL used for OAuth redirects (single URL).')
 param frontendBaseUrl string
+
+@description('Allowed CORS origins (scheme+host, no path), e.g. [ \'https://magnair.github.io\' ].')
+param corsAllowedOrigins array
 
 var tags = {
   application: 'planagain'
@@ -86,6 +89,7 @@ module webApp 'modules/webApp.bicep' = {
     googleClientId: googleClientId
     googleClientSecret: googleClientSecret
     frontendBaseUrl: frontendBaseUrl
+    corsAllowedOrigins: corsAllowedOrigins
   }
 }
 

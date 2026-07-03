@@ -19,14 +19,12 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<KanbanDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
-// Frontend:BaseUrl may be a comma-separated list of allowed origins (e.g. local + GitHub Pages).
-var frontendOrigins = (builder.Configuration["Frontend:BaseUrl"] ?? string.Empty)
-    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-    .Select(o => o.TrimEnd('/'))
-    .ToArray();
+// Dedicated CORS origins (scheme+host+port, no path). Kept separate from
+// Frontend:BaseUrl, which is a single URL used only for OAuth redirects.
+var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
     options.AddPolicy("Frontend", policy => policy
-        .WithOrigins(frontendOrigins)
+        .WithOrigins(corsOrigins)
         .AllowAnyHeader()
         .AllowAnyMethod()
         .AllowCredentials()));

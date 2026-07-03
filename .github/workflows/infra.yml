@@ -33,6 +33,7 @@ jobs:
           APP_NAME: ${{ vars.APP_NAME }}
           AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
           FRONTEND_BASE_URL: ${{ vars.FRONTEND_BASE_URL }}
+          CORS_ALLOWED_ORIGINS: ${{ vars.CORS_ALLOWED_ORIGINS }}
           PG_ADMIN_PASSWORD: ${{ secrets.PG_ADMIN_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}

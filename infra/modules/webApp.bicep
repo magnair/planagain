@@ -36,8 +36,19 @@ param googleClientId string
 @secure()
 param googleClientSecret string
 
-@description('Allowed frontend origin(s), comma-separated.')
+@description('Frontend base URL used for OAuth redirects (single URL).')
 param frontendBaseUrl string
+
+@description('Allowed CORS origins (scheme+host, no path).')
+param corsAllowedOrigins array
+
+// Expand each allowed origin into an indexed Cors__AllowedOrigins__N app setting.
+var corsAppSettings = [
+  for (origin, i) in corsAllowedOrigins: {
+    name: 'Cors__AllowedOrigins__${i}'
+    value: trim(origin)
+  }
+]
 
 resource webApp 'Microsoft.Web/sites@2024-04-01' = {
   name: name
@@ -91,6 +102,7 @@ resource webApp 'Microsoft.Web/sites@2024-04-01' = {
           name: 'Frontend__BaseUrl'
           value: frontendBaseUrl
         }
+        ...corsAppSettings
       ]
     }
   }
